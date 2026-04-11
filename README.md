@@ -146,8 +146,8 @@ difftective/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/GauravHooda-1007/Hack-O-Mania-26.git
-cd Hack-O-Mania-26
+git clone https://github.com/GauravHooda-1007/Hackathon.git
+cd Hackathon
 ```
 
 ### 2. Install Backend Dependencies
@@ -184,7 +184,7 @@ Edit `.env`:
 GITHUB_WEBHOOK_SECRET=your_random_secret_string
 GITHUB_PAT=ghp_your_personal_access_token
 GITHUB_REPO_OWNER=GauravHooda-1007
-GITHUB_REPO_NAME=Hack-O-Mania-26
+GITHUB_REPO_NAME=Hackathon
 BASE_MODEL_ID=ollama/llama3.2
 FRONTEND_BASE_URL=http://localhost:5000
 FLASK_PORT=5000
