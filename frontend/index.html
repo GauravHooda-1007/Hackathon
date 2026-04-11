@@ -4,7 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Difftective Analytics</title>
+    <title>Diff-tective Analytics</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -25,12 +30,18 @@
                         success: 'var(--color-success)',
                         danger: 'var(--color-danger)',
                         warning: 'var(--color-warning)'
+                    },
+                    fontFamily: {
+                        display: ['Syne', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        body: ['DM Sans', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
-    <!-- Chart.js & D3 & HTML2PDF -->
+
+    <!-- Chart.js & D3 & PDF -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-matrix@2.0.1/dist/chartjs-chart-matrix.min.js"></script>
     <script src="https://d3js.org/d3.v7.min.js"></script>
@@ -39,152 +50,441 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
 
     <link rel="stylesheet" href="css/styles.css">
+
+    <style>
+        /* ═══════════════════════════════════════════
+           THEME VARIABLES — dark purple default
+           styles.css will override if present.
+           These keep the page functional standalone.
+        ════════════════════════════════════════════ */
+        /* DEFAULT — deep blue background, light purple text */
+        :root {
+            --color-base:        #060c2e;
+            --color-card:        #0d1548;
+            --color-surface:     #131d5a;
+            --color-content:     #c4b5fd;
+            --color-muted:       #8272b8;
+            --color-accent:      #a78bfa;
+            --color-accent2:     #818cf8;
+            --color-accentHover: #9370f5;
+            --color-amberHover:  #d97706;
+            --color-subtle:      #1c256a;
+            --color-success:     #4ade80;
+            --color-danger:      #f87171;
+            --color-warning:     #fbbf24;
+        }
+
+        /* LIGHT TOGGLE — white background, purple text */
+        [data-theme="neon"] {
+            --color-base:        #ffffff;
+            --color-card:        #f5f0ff;
+            --color-surface:     #ede9fe;
+            --color-content:     #5b21b6;
+            --color-muted:       #7c3aed;
+            --color-accent:      #7c3aed;
+            --color-accent2:     #9333ea;
+            --color-accentHover: #6d28d9;
+            --color-amberHover:  #b45309;
+            --color-subtle:      #ddd6fe;
+            --color-success:     #15803d;
+            --color-danger:      #dc2626;
+            --color-warning:     #d97706;
+        }
+
+        /* ─── Typography base ─────────────────── */
+        body { font-family: 'DM Sans', sans-serif; }
+
+        /* ─── Hero title ─────────────────────── */
+        .hero-title {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(3.5rem, 8vw, 7rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            background: linear-gradient(135deg, #c084fc 0%, #818cf8 45%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 40px rgba(192, 132, 252, 0.4));
+        }
+        .hero-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--color-muted);
+        }
+
+        /* ─── Divider line ───────────────────── */
+        .section-rule {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--color-subtle, #1e293b) 20%, var(--color-subtle, #1e293b) 80%, transparent);
+            margin: 2.5rem 0;
+        }
+
+        /* ─── Config input cards ─────────────── */
+        .model-card {
+            background: var(--color-card);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            position: relative;
+            transition: box-shadow 0.3s ease;
+        }
+        .model-card.blue-accent {
+            border: 1.5px solid rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 28px rgba(59, 130, 246, 0.12), inset 0 1px 0 rgba(59,130,246,0.1);
+        }
+        .model-card.blue-accent:hover {
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.22), inset 0 1px 0 rgba(59,130,246,0.15);
+        }
+        .model-card.red-accent {
+            border: 1.5px solid rgba(239, 68, 68, 0.5);
+            box-shadow: 0 0 28px rgba(239, 68, 68, 0.12), inset 0 1px 0 rgba(239,68,68,0.1);
+        }
+        .model-card.red-accent:hover {
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.22), inset 0 1px 0 rgba(239,68,68,0.15);
+        }
+        .card-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.6rem;
+            border-radius: 99px;
+            display: inline-block;
+            margin-bottom: 0.75rem;
+        }
+        .card-tag.blue { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+        .card-tag.red  { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+        /* ─── Section banners ────────────────── */
+        .section-banner {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+            letter-spacing: -0.01em;
+            color: #ffffff;
+            text-align: center;
+            padding: 1.4rem 2.5rem;
+            border-radius: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .section-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(135deg, rgba(255,255,255,0.03), transparent 60%);
+            pointer-events: none;
+        }
+        .banner-green {
+            background: rgba(22, 163, 74, 0.08);
+            border: 1.5px solid rgba(34, 197, 94, 0.55);
+            box-shadow:
+                0 0 30px rgba(34, 197, 94, 0.18),
+                0 0 80px rgba(34, 197, 94, 0.08),
+                inset 0 1px 0 rgba(34,197,94,0.15);
+            text-shadow: 0 0 40px rgba(134, 239, 172, 0.3);
+        }
+        .banner-teal {
+            background: rgba(20, 148, 132, 0.08);
+            border: 1.5px solid rgba(45, 212, 191, 0.45);
+            box-shadow:
+                0 0 30px rgba(45, 212, 191, 0.15),
+                0 0 80px rgba(45, 212, 191, 0.07),
+                inset 0 1px 0 rgba(45,212,191,0.12);
+            text-shadow: 0 0 40px rgba(153, 246, 228, 0.25);
+        }
+
+        /* ─── Scoring metric cards ───────────── */
+        #heatmapSummaryArea {
+            display: flex !important;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        /* The JS will inject badges into heatmapSummaryArea — style them */
+        #heatmapSummaryArea > * {
+            flex: 1 1 0;
+            min-width: 120px;
+            max-width: 200px;
+            background: var(--color-card);
+            border: 1px solid var(--color-subtle);
+            border-radius: 0.875rem;
+            padding: 1rem 0.875rem;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            transition: transform 0.2s ease;
+        }
+        #heatmapSummaryArea > *:hover { transform: translateY(-2px); }
+
+        /* ─── Patch / Revive section ─────────── */
+        .patch-banner-subtitle {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: #94a3b8;
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+        .patch-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+        .domain-box {
+            background: var(--color-card);
+            border: 1.5px solid var(--color-subtle);
+            border-radius: 0.875rem;
+            padding: 1rem 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--color-content);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .domain-box strong {
+            color: #f87171;
+            font-weight: 700;
+        }
+        #worstDomainLabel {
+            color: #f87171;
+            font-weight: 700;
+        }
+        .patch-arrow {
+            font-size: 1.5rem;
+            color: #64748b;
+            animation: pulse-arrow 1.8s ease-in-out infinite;
+        }
+        @keyframes pulse-arrow {
+            0%, 100% { transform: translateX(0); opacity: 0.6; }
+            50% { transform: translateX(4px); opacity: 1; }
+        }
+        .btn-download-patch {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: #fff;
+            border: none;
+            border-radius: 0.875rem;
+            padding: 0.875rem 1.75rem;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 20px rgba(34,197,94,0.3), 0 4px 12px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-download-patch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 32px rgba(34,197,94,0.5), 0 8px 20px rgba(0,0,0,0.35);
+        }
+        .btn-download-patch:active { transform: translateY(0); }
+
+        /* ─── Advanced revive (keep functional, tuck below) ─── */
+        .revive-advanced-toggle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #475569;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: color 0.2s;
+            user-select: none;
+        }
+        .revive-advanced-toggle:hover { color: #94a3b8; }
+
+        /* ─── Fade-in animation ──────────────── */
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fade-up 0.5s ease both; }
+
+        /* ─── Utility ─── */
+        .label-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--color-muted);
+        }
+
+        /* ─── Config input fields always readable ─── */
+        .model-card input[type="text"] {
+            background: #ffffff;
+            color: #111827;
+            border: 1px solid #d1d5db;
+        }
+        .model-card input[type="text"]:focus {
+            outline: none;
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+        }
+        /* Card headings adapt to theme */
+        .model-card .card-heading {
+            color: var(--color-content);
+        }
+    </style>
 </head>
 
-<body class="min-h-screen font-sans bg-base text-content transition-colors duration-300">
+<body class="min-h-screen font-body bg-base text-content transition-colors duration-300">
 
-    <!-- PDF GENERATION WRAPPER -->
+    <!-- ═══════════════════════════════════════════════════════
+         PDF WRAPPER — do not remove, backend uses this
+    ════════════════════════════════════════════════════════════ -->
     <div id="pdf-wrapper">
-        <div class="max-w-[1400px] mx-auto p-6 md:p-10 space-y-8">
+        <div class="max-w-[1400px] mx-auto px-6 md:px-10 pb-16 space-y-0">
 
-            <header class="flex items-center justify-between border-b border-subtle pb-6">
-                <div class="flex items-center space-x-4">
-                    <div class="h-10 w-10 bg-accent rounded-xl flex items-center justify-center transform rotate-3">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- ── TOP BAR (theme + export, non-centred) ── -->
+            <div class="flex justify-end items-center pt-6 pb-4 gap-3" data-html2canvas-ignore="true">
+                <!-- PDF Export -->
+                <div class="relative group hidden" id="exportContainer">
+                    <button id="exportPdfBtn"
+                        class="bg-subtle hover:bg-subtle/80 px-4 py-2 rounded-lg text-xs font-semibold transition shadow border border-subtle label-mono">
+                        📄 Export Report
+                    </button>
+                    <div class="absolute right-0 top-full mt-2 w-64 p-3 bg-card border border-subtle rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition pointer-events-none z-50 text-xs text-slate-300">
+                        <strong>Why Export PDF?</strong> Share an immutable snapshot of this dashboard with stakeholders to verify model regressions over time.
+                    </div>
+                </div>
+                <!-- Theme Toggle -->
+                <button id="themeToggleBtn"
+                    class="p-2 rounded-full border border-subtle hover:bg-subtle/50 transition-colors text-content flex items-center justify-center select-none"
+                    aria-label="Toggle Theme">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- ══════════════════════════════════════════════
+                 HERO HEADER — centred, dominant
+            ══════════════════════════════════════════════════ -->
+            <header class="text-center pt-8 pb-12">
+                <div class="inline-flex items-center justify-center gap-3 mb-5">
+                    <div class="h-9 w-9 bg-accent rounded-xl flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
                             </path>
                         </svg>
                     </div>
-                    <div>
-                        <h1 class="text-3xl font-bold tracking-tight">Difftective</h1>
-                        <p class="text-slate-400 text-sm mt-0.5 uppercase tracking-widest font-semibold">Fine-Tuning
-                            Architecture Analyzer</p>
-                    </div>
                 </div>
-                <div class="flex items-center space-x-4">
-                    <!-- PDF Export -->
-                    <div class="relative group hidden" id="exportContainer" data-html2canvas-ignore="true">
-                        <button id="exportPdfBtn"
-                            class="bg-subtle hover:bg-subtle/80 px-5 py-2.5 rounded-lg text-sm font-semibold transition shadow-md border border-subtle">
-                            📄 Export Report
-                        </button>
-                        <!-- PDF Description Tooltip -->
-                        <div
-                            class="absolute right-0 top-full mt-2 w-64 p-3 bg-card border border-subtle rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition pointer-events-none z-50 text-xs text-slate-300">
-                            <strong>Why Export PDF?</strong> Share an immutable snapshot of this dashboard with
-                            stakeholders to verify model regressions over time.
-                        </div>
-                    </div>
-                    <!-- Theme Toggle Rightmost -->
-                    <button id="themeToggleBtn" data-html2canvas-ignore="true"
-                        class="p-2 ml-4 rounded-full border border-subtle hover:bg-subtle/50 transition-colors text-content flex items-center justify-center select-none"
-                        aria-label="Toggle Theme">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
-                            </path>
-                        </svg>
-                    </button>
-                </div>
+                <h1 class="hero-title">Diff-tective</h1>
+                <p class="hero-subtitle mt-4">
+                    LLM Comparative Analysis &amp; Skill-Deficiency Based Patching
+                </p>
+                <p class="text-slate-500 text-sm mt-3 max-w-xl mx-auto leading-relaxed">
+                    We don't just compare models — we locate where fine-tuning broke things, then hand you the patch.
+                </p>
             </header>
 
-            <!-- Global PDF Explanation -->
-            <div
-                class="pdf-explanation hidden my-6 p-6 bg-slate-900/50 border border-slate-700/50 rounded-xl leading-relaxed text-slate-300 shadow-inner">
+            <!-- ── PDF Executive Summary (shown only in PDF) ── -->
+            <div class="pdf-explanation hidden my-6 p-6 bg-slate-900/50 border border-slate-700/50 rounded-xl leading-relaxed text-slate-300 shadow-inner">
                 <h3 class="text-xl font-bold mb-2 text-white">Executive Summary</h3>
-                <p>This auto-generated Difftective Regression Analytics Report evaluates the structural integrity and
-                    behavioral capabilities of a fine-tuned iteration against its foundation base model archetype. The
-                    data visualized within this document measures semantic degradation (catastrophic forgetting),
-                    capability regression across trained verticals, and physical operational velocity disruptions (TTFT
-                    & TPS rates). Elements highlighted in red exhibit severe standard deviation drift.</p>
+                <p>This auto-generated Diff-tective Regression Analytics Report evaluates the structural integrity and behavioral capabilities of a fine-tuned iteration against its foundation base model. The data visualized within this document measures semantic degradation (catastrophic forgetting), capability regression across trained verticals, and physical operational velocity disruptions (TTFT &amp; TPS rates). Elements highlighted in red exhibit severe standard deviation drift.</p>
             </div>
 
+            <!-- ── Error Banner ── -->
             <div id="errorBanner"
-                class="hidden bg-red-500/10 border border-red-500/50 text-red-400 p-4 rounded-xl flex items-center justify-between">
+                class="hidden bg-red-500/10 border border-red-500/50 text-red-400 p-4 rounded-xl flex items-center justify-between mb-6">
                 <div class="flex items-center space-x-3">
                     <span id="errorMessage"></span>
                 </div>
                 <button id="dismissErrBtn" class="hover:text-red-300 transition">✕</button>
             </div>
 
-            <!-- CONFIGURATION & LOADING INTEGRATED SECTION -->
-            <section id="configPanel" class="max-w-4xl mx-auto space-y-8 mt-12 transition-all duration-500">
+            <!-- ══════════════════════════════════════════════
+                 CONFIG PANEL
+            ══════════════════════════════════════════════════ -->
+            <section id="configPanel" class="max-w-4xl mx-auto space-y-6 transition-all duration-500">
 
-                <!-- PR Mode Elements -->
+                <!-- PR Mode (hidden by default, shown by JS) -->
                 <div id="pr-mode-banner" style="display:none;" class="p-4 rounded-xl text-sm font-semibold bg-indigo-500/10 border border-indigo-500/40 text-indigo-300"></div>
                 <div id="pr-status-indicator" style="display:none;"></div>
 
+                <!-- Manual Input Section -->
                 <div id="manual-input-section">
-                <div class="text-center mb-8">
-                    <h2 class="text-4xl font-bold mb-2">Prepare Model Evaluation</h2>
-                    <p class="text-slate-400">Configure your endpoints to synthesize the regression report.</p>
-                </div>
+                    <div class="text-center mb-8">
+                        <p class="label-mono mb-2">Step 1</p>
+                        <h2 class="text-2xl font-display font-bold">Configure Your Models</h2>
+                        <p class="text-slate-400 text-sm mt-1">Point us at both endpoints to begin the regression analysis.</p>
+                    </div>
 
-                <div id="configInputs" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div class="bg-card p-8 rounded-2xl border border-subtle relative">
-                        <h2 class="text-2xl font-bold mb-6">Base Model</h2>
-                        <div class="space-y-5">
-                            <div>
-                                <label
-                                    class="text-xs uppercase tracking-wider font-bold text-slate-400 block mb-1">Model
-                                    Alias</label>
-                                <input type="text" id="baseAlias"
-                                    class="w-full rounded-lg px-4 py-3 input-dark shadow-inner"
-                                    value="Llama-3-8B-Instruct">
+                    <!-- ── TWO MODEL INPUT CARDS ── -->
+                    <div id="configInputs" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                        <!-- BASE MODEL — BLUE -->
+                        <div class="model-card blue-accent">
+                            <span class="card-tag blue">Base Model</span>
+                            <h2 class="text-xl font-display font-bold mb-5 card-heading">Foundation</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="label-mono block mb-1.5">Model Alias</label>
+                                    <input type="text" id="baseAlias"
+                                        class="w-full rounded-lg px-4 py-3 input-dark shadow-inner font-mono text-sm"
+                                        value="Llama-3-8B-Instruct">
+                                </div>
+                                <div>
+                                    <label class="label-mono block mb-1.5">Endpoint URL</label>
+                                    <input type="text" id="baseEndpoint"
+                                        class="w-full rounded-lg px-4 py-3 input-dark shadow-inner font-mono text-sm"
+                                        value="https://api/v1/base">
+                                </div>
                             </div>
-                            <div>
-                                <label
-                                    class="text-xs uppercase tracking-wider font-bold text-slate-400 block mb-1">Endpoint
-                                    URL</label>
-                                <input type="text" id="baseEndpoint"
-                                    class="w-full rounded-lg px-4 py-3 input-dark shadow-inner"
-                                    value="https://api/v1/base">
+                            <!-- blue accent stripe -->
+                            <div class="absolute bottom-0 left-0 right-0 h-0.5 rounded-b-[1.25rem] bg-gradient-to-r from-transparent via-blue-500/60 to-transparent"></div>
+                        </div>
+
+                        <!-- FINE-TUNED MODEL — RED -->
+                        <div class="model-card red-accent">
+                            <span class="card-tag red">Fine-Tuned Model</span>
+                            <h2 class="text-xl font-display font-bold mb-5 card-heading">Derivative</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="label-mono block mb-1.5">Model Alias</label>
+                                    <input type="text" id="ftAlias"
+                                        class="w-full rounded-lg px-4 py-3 input-dark shadow-inner font-mono text-sm"
+                                        value="Llama-3-8B-Finance">
+                                </div>
+                                <div>
+                                    <label class="label-mono block mb-1.5">Endpoint URL</label>
+                                    <input type="text" id="ftEndpoint"
+                                        class="w-full rounded-lg px-4 py-3 input-dark shadow-inner font-mono text-sm"
+                                        value="https://api/v1/ft">
+                                </div>
                             </div>
+                            <!-- red accent stripe -->
+                            <div class="absolute bottom-0 left-0 right-0 h-0.5 rounded-b-[1.25rem] bg-gradient-to-r from-transparent via-red-500/60 to-transparent"></div>
                         </div>
                     </div>
-                    <div class="bg-card p-8 rounded-2xl border border-subtle relative">
-                        <h2 class="text-2xl font-bold mb-6">Fine-Tuned Model</h2>
-                        <div class="space-y-5">
-                            <div>
-                                <label
-                                    class="text-xs uppercase tracking-wider font-bold text-slate-400 block mb-1">Model
-                                    Alias</label>
-                                <input type="text" id="ftAlias"
-                                    class="w-full rounded-lg px-4 py-3 input-dark shadow-inner"
-                                    value="Llama-3-8B-Finance">
-                            </div>
-                            <div>
-                                <label
-                                    class="text-xs uppercase tracking-wider font-bold text-slate-400 block mb-1">Endpoint
-                                    URL</label>
-                                <input type="text" id="ftEndpoint"
-                                    class="w-full rounded-lg px-4 py-3 input-dark shadow-inner"
-                                    value="https://api/v1/ft">
-                            </div>
-                        </div>
-                    </div>
                 </div>
-                </div> <!-- /manual-input-section -->
+                <!-- /manual-input-section -->
 
+                <!-- ── Run Button ── -->
                 <div class="bg-card p-6 rounded-2xl border border-subtle shadow-xl">
-                    <div id="actionFormArea" class="flex flex-col md:flex-row justify-between items-center gap-6">
-                        <div class="flex-1 w-full relative group">
-                            <label class="block text-sm font-medium text-slate-300 mb-2 border-b border-subtle pb-2">
-                                Prompts per Capability: <span id="promptCountVal"
-                                    class="text-accent font-bold text-lg ml-1">5</span>
-                            </label>
-                            <!-- Description for Prompts -->
-                            <p class="text-xs text-slate-400 mb-3 pr-4 leading-relaxed">
-                                <strong>How this helps:</strong> We construct N benchmark prompts per capability to
-                                execute. A higher number ensures superior statistical certainty on regression rates but
-                                requires more processing time.
-                            </p>
-                            <input type="range" id="promptCount" min="3" max="10" value="5"
-                                class="w-full lg:w-3/4 accent-accent">
-                        </div>
+                    <div id="actionFormArea" class="flex justify-center items-center">
+                        <!-- hidden input keeps backend value; no slider UI -->
+                        <input type="range" id="promptCount" min="3" max="10" value="5" class="sr-only" aria-hidden="true">
+                        <span id="promptCountVal" class="sr-only">5</span>
                         <button id="runBtn"
-                            class="bg-accent hover:bg-accentHover text-white px-10 py-4 rounded-xl font-bold text-lg w-full md:w-auto shadow-lg shadow-accent/30 transform transition hover:-translate-y-0.5">
+                            class="bg-accent hover:bg-accentHover text-white px-10 py-4 rounded-xl font-bold text-base w-full md:w-auto shadow-lg shadow-accent/30 transform transition hover:-translate-y-0.5 font-display tracking-wide">
                             Synthesize Report
                         </button>
                     </div>
@@ -194,14 +494,13 @@
                         class="hidden flex-col items-center justify-center py-6 animate-fade-in">
                         <svg class="animate-spin h-10 w-10 text-accent mb-4" xmlns="http://www.w3.org/2000/svg"
                             fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
-                            </circle>
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor"
                                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
                             </path>
                         </svg>
-                        <h3 class="text-xl font-bold text-content" id="loadingStage">Initializing Pipeline...</h3>
-                        <p class="text-sm text-slate-400 mt-1" id="loadingRatio">Estimating time...</p>
+                        <h3 class="text-xl font-bold text-content font-display" id="loadingStage">Initializing Pipeline...</h3>
+                        <p class="text-sm text-slate-400 mt-1 font-mono" id="loadingRatio">Estimating time...</p>
                         <div class="w-full max-w-md bg-subtle rounded-full h-1.5 mt-4 overflow-hidden">
                             <div id="loadingProgressFill"
                                 class="bg-accent h-1.5 rounded-full transition-all duration-300" style="width: 0%">
@@ -210,47 +509,50 @@
                     </div>
                 </div>
             </section>
+            <!-- /configPanel -->
 
-            <!-- STATE 3: RESULTS (Refined Layout) -->
-            <div id="reportContainer" class="hidden animate-fade-in space-y-10">
+            <!-- ══════════════════════════════════════════════
+                 RESULTS CONTAINER (shown after evaluation)
+            ══════════════════════════════════════════════════ -->
+            <div id="reportContainer" class="hidden animate-fade-in space-y-10 mt-12">
 
+                <!-- ────────────────────────────────────────
+                     BANNER 1: THE 6 SCORING METRICS
+                ──────────────────────────────────────────── -->
+                <div class="section-banner banner-green">
+                    The 6 Scoring Metrics
+                </div>
+
+                <!-- ── Metric Score Cards Row ── -->
+                <!-- JS populates heatmapSummaryArea — styled as a card row above -->
+                <div class="px-1">
+                    <div id="heatmapSummaryArea" class="flex gap-3 flex-wrap justify-center"></div>
+                </div>
+
+                <!-- ── Capability Heatmap + Semantic Drift ── -->
                 <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-                    <!-- MAIN PANEL: Heatmap (Span 2) -->
+
+                    <!-- Capability Matrix (span 2) -->
                     <section class="xl:col-span-2 bg-card p-6 rounded-3xl border border-subtle shadow-xl flex flex-col">
                         <div class="flex justify-between items-center mb-2">
-                            <h2 class="text-2xl font-bold flex items-center">
-                                <span class="bg-accent/20 text-accent p-2 rounded-lg mr-3">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            <h2 class="text-xl font-display font-bold flex items-center gap-2">
+                                <span class="bg-accent/20 text-accent p-2 rounded-lg">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                                     </svg>
                                 </span>
                                 Capability Matrix
                             </h2>
-                            <div class="flex space-x-2" id="heatmapSummaryArea"></div>
                         </div>
 
-                        <!-- PDF explanation -->
                         <div class="pdf-explanation hidden mb-4 text-sm text-slate-300 border-l-2 border-accent pl-4">
-                            <strong>Detailed Insight:</strong> The Capability Matrix maps the comparative score deltas
-                            of predefined conceptual evaluation boundaries. It compares LLM-as-a-judge scores for
-                            prompts run on both the base and fine-tuned models. Red flags indicate areas where the
-                            fine-tuning process has mathematically damaged pre-existing reasoning or domain knowledge
-                            capabilities, producing a net-negative response yield.
+                            <strong>Detailed Insight:</strong> The Capability Matrix maps the comparative score deltas of predefined conceptual evaluation boundaries. Red flags indicate areas where fine-tuning has mathematically damaged pre-existing reasoning or domain knowledge.
                         </div>
 
-                        <!-- Heatmap Legend Informer -->
-                        <div
-                            class="flex space-x-4 mb-4 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-subtle pb-3">
-                            <div class="flex items-center"><span
-                                    class="w-3 h-3 bg-emerald-500 mr-2 rounded-sm border border-black/20"></span>
-                                Improved Skill</div>
-                            <div class="flex items-center"><span
-                                    class="w-3 h-3 bg-red-400 mr-2 rounded-sm border border-black/20"></span> Regressed
-                                Skill</div>
-                            <div class="flex items-center"><span
-                                    class="w-3 h-3 bg-slate-600 mr-2 rounded-sm border border-black/20"></span> Base
-                                Foundation</div>
+                        <div class="flex space-x-4 mb-4 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-subtle pb-3 font-mono">
+                            <div class="flex items-center"><span class="w-3 h-3 bg-emerald-500 mr-2 rounded-sm border border-black/20"></span> Improved Skill</div>
+                            <div class="flex items-center"><span class="w-3 h-3 bg-red-400 mr-2 rounded-sm border border-black/20"></span> Regressed Skill</div>
+                            <div class="flex items-center"><span class="w-3 h-3 bg-slate-600 mr-2 rounded-sm border border-black/20"></span> Base Foundation</div>
                         </div>
 
                         <div class="flex-1 relative min-h-[350px]">
@@ -258,11 +560,11 @@
                         </div>
                     </section>
 
-                    <!-- SIDE PANEL: Drift Analysis (Span 1) -->
+                    <!-- Semantic Drift (span 1) -->
                     <section class="xl:col-span-1 bg-card p-6 rounded-3xl border border-subtle shadow-xl flex flex-col">
-                        <h2 class="text-2xl font-bold mb-6 flex items-center">
-                            <span class="bg-purple-500/20 text-purple-400 p-2 rounded-lg mr-3">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <h2 class="text-xl font-display font-bold mb-6 flex items-center gap-2">
+                            <span class="bg-purple-500/20 text-purple-400 p-2 rounded-lg">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5">
                                     </path>
@@ -270,105 +572,127 @@
                             </span>
                             Semantic Drift
                         </h2>
-
-                        <!-- PDF explanation -->
-                        <div
-                            class="pdf-explanation hidden mb-4 text-sm text-slate-300 border-l-2 border-purple-400 pl-4">
-                            <strong>Detailed Insight:</strong> This 2D projection visualizes embedding cluster drift.
-                            Each node represents a generated semantic response vector. A significant shift clustering
-                            away from the base mappings (blue) indicates that the fine-tuned model (fuchsia) has
-                            fundamentally altered its semantic understanding of the prompt space mapping.
+                        <div class="pdf-explanation hidden mb-4 text-sm text-slate-300 border-l-2 border-purple-400 pl-4">
+                            <strong>Detailed Insight:</strong> This 2D projection visualizes embedding cluster drift. A significant shift indicates that the fine-tuned model has fundamentally altered its semantic understanding of the prompt space.
                         </div>
-
-                        <div class="flex-1 relative min-h-[220px] rounded-xl border border-subtle bg-base overflow-hidden"
-                            id="driftScatterContainer"></div>
+                        <div class="flex-1 relative min-h-[220px] rounded-xl border border-subtle bg-base overflow-hidden" id="driftScatterContainer"></div>
                         <div class="mt-4 pt-4 border-t border-subtle">
-                            <p id="driftInsightText" class="text-sm text-slate-400 leading-relaxed"></p>
+                            <p id="driftInsightText" class="text-sm text-slate-400 leading-relaxed font-mono"></p>
                         </div>
                     </section>
                 </div>
 
-                <!-- BOTTOM ROW: Op Metrics & Revive Pipeline (Span 2 + Span 1) -->
+                <!-- ── Velocity + Advanced Revive (hidden) ── -->
                 <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+
+                    <!-- Velocity & Generation -->
                     <section class="bg-card p-6 rounded-3xl border border-subtle shadow-xl">
-                        <h2 class="text-2xl font-bold mb-6 flex items-center">
-                            <span class="bg-cyan-500/20 text-cyan-400 p-2 rounded-lg mr-3">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        <h2 class="text-xl font-display font-bold mb-6 flex items-center gap-2">
+                            <span class="bg-cyan-500/20 text-cyan-400 p-2 rounded-lg">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
                                 </svg>
                             </span>
-                            Velocity & Generation
+                            Velocity &amp; Generation
                         </h2>
-
-                        <!-- PDF explanation -->
                         <div class="pdf-explanation hidden mb-4 text-sm text-slate-300 border-l-2 border-cyan-400 pl-4">
-                            <strong>Detailed Insight:</strong> Evaluates hardware response efficiency.
-                            Time-To-First-Token (TTFT) tracks prompt compilation delay. Tokens-Per-Second (TPS) tracks
-                            output streaming speeds. Unexpected surges in TTFT across the fine-tuned iteration commonly
-                            highlight misconfigured KV-cache tensors or poorly formatted adapter layers affecting
-                            operational latency.
+                            <strong>Detailed Insight:</strong> Time-To-First-Token (TTFT) tracks prompt compilation delay. Tokens-Per-Second (TPS) tracks output streaming speeds. Unexpected surges in TTFT highlight misconfigured KV-cache tensors or adapter layers affecting operational latency.
                         </div>
-
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-64">
                             <div class="relative"><canvas id="chartTtft"></canvas></div>
                             <div class="relative"><canvas id="chartTps"></canvas></div>
                         </div>
                     </section>
 
-                    <!-- REMEDIATION / REVIVE STUDIO (Click-Based JSON Generator) -->
-                    <section
-                        class="bg-gradient-to-br from-card to-base p-1 rounded-3xl shadow-xl border border-subtle/50"
-                        data-html2canvas-ignore>
+                    <!-- Advanced JSON Revive (functional, secondary) -->
+                    <section class="bg-gradient-to-br from-card to-base p-1 rounded-3xl shadow-xl border border-subtle/50" data-html2canvas-ignore>
                         <div class="bg-card w-full h-full p-6 rounded-[22px] flex flex-col">
                             <div>
-                                <h2 class="text-2xl font-bold mb-2 flex items-center text-accent">
-                                    ⚒️ Targeted JSON Synthesis
-                                </h2>
-                                <p class="text-slate-400 mb-6 text-sm">Select under-performing capabilities to download
-                                    a generated JSON fine-tuning package that you can feed back into your model to
-                                    revive these skills.</p>
-                            </div>
-
-                            <div class="flex-1">
-                                <h3 class="text-xs font-bold text-slate-500 mb-3 uppercase tracking-widest">Select
-                                    Skills to Revive</h3>
-                                <div id="reviveSkillsContainer" class="flex flex-wrap gap-2"></div>
-                            </div>
-
-                            <div class="mt-8 pt-5 border-t border-subtle flex items-center justify-between">
-                                <span class="text-sm text-slate-400" id="selectionCountTxt">0 selected</span>
-                                <button id="submitReviveBtn"
-                                    class="bg-accent hover:bg-accentHover text-white px-6 py-3 rounded-xl text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition transform shadow-lg">
-                                    Download JSON Dataset
+                                <button class="revive-advanced-toggle mb-4" onclick="document.getElementById('advancedReviveBody').classList.toggle('hidden')">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                                    </svg>
+                                    Advanced — Custom Multi-Skill JSON Synthesis
                                 </button>
                             </div>
+                            <div id="advancedReviveBody" class="hidden flex-1 flex flex-col">
+                                <p class="text-slate-400 mb-4 text-xs font-mono leading-relaxed">Select under-performing capabilities to download a generated JSON fine-tuning package to revive specific skills.</p>
+                                <h3 class="label-mono mb-3">Select Skills to Revive</h3>
+                                <div id="reviveSkillsContainer" class="flex flex-wrap gap-2 flex-1"></div>
+                                <div class="mt-6 pt-4 border-t border-subtle flex items-center justify-between">
+                                    <span class="text-sm text-slate-400 font-mono" id="selectionCountTxt">0 selected</span>
+                                    <button id="submitReviveBtn"
+                                        class="bg-accent hover:bg-accentHover text-white px-5 py-2.5 rounded-xl text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition shadow-lg font-display">
+                                        Download JSON Dataset
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- placeholder when collapsed -->
+                            <div class="text-slate-600 text-xs font-mono mt-1">Click above to expand multi-skill selection.</div>
                         </div>
                     </section>
                 </div>
-            </div>
 
-            <!-- New Arrival Footer Placeholder Action -->
+                <hr class="section-rule">
+
+                <!-- ────────────────────────────────────────
+                     BANNER 2: REFRESHING REGRESSED ABILITIES
+                ──────────────────────────────────────────── -->
+                <div class="section-banner banner-teal">
+                    Refreshing Regressed Fine-Tuned LLM Abilities
+                </div>
+
+                <!-- Subtitle -->
+                <p class="patch-banner-subtitle">
+                    Thanks to specialised tuning, LLMs regress in their general abilities. The patches provided here can refresh those skills, restoring baseline performance without retraining from scratch.
+                </p>
+
+                <!-- ── Patch Flow: Domain Box → Arrow → Download ── -->
+                <div class="bg-card border border-subtle rounded-3xl p-8 shadow-xl max-w-3xl mx-auto" data-html2canvas-ignore>
+                    <p class="label-mono text-center mb-6">Highest Impact Patch</p>
+                    <div class="patch-flow">
+                        <div class="domain-box">
+                            <svg class="w-4 h-4 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                            Domain With The Most Reduced Score:&nbsp;
+                            <strong id="worstDomainLabel">—</strong>
+                        </div>
+                        <div class="patch-arrow">→</div>
+                        <button class="btn-download-patch" id="quickPatchBtn">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            Download Patch
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+            <!-- /reportContainer -->
+
+            <!-- ── Footer Action Banner (rerun) ── -->
             <div id="newArrivalBanner"
                 class="hidden mt-10 p-6 bg-gradient-to-r from-accent/20 to-purple-500/20 border border-accent/50 rounded-2xl flex justify-between items-center transition-all animate-fade-in shadow-xl hover:shadow-accent/10"
                 data-html2canvas-ignore="true">
                 <div class="flex items-center space-x-4">
                     <div>
-                        <h4 class="text-lg font-bold text-white uppercase tracking-widest">Difftective Expand</h4>
-                        <p class="text-xs text-slate-300">Access new arrival models automatically to execute zero-shot
-                            matrix assessments.</p>
+                        <h4 class="text-base font-display font-bold text-white uppercase tracking-widest">Diff-tective Expand</h4>
+                        <p class="text-xs text-slate-300">Access new arrival models automatically to execute zero-shot matrix assessments.</p>
                     </div>
                 </div>
                 <div class="flex items-center space-x-4">
-                    <!-- Rerun Button -->
                     <button id="rerunBtn"
-                        class="bg-accent hover:bg-accentHover text-white px-6 py-3 rounded-full font-bold transition shadow-lg shadow-accent/20">
+                        class="bg-accent hover:bg-accentHover text-white px-6 py-3 rounded-full font-display font-bold transition shadow-lg shadow-accent/20">
                         ↻ New Eval
                     </button>
                 </div>
             </div>
+
         </div>
+        <!-- /container -->
     </div>
+    <!-- /pdf-wrapper -->
 
     <!-- D3 Tooltip -->
     <div id="d3-tooltip"
@@ -379,6 +703,50 @@
     <script src="js/api.js"></script>
     <script src="js/main.js"></script>
     <script src="js/pr_mode.js"></script>
+
+    <!-- INLINE FAILSAFE — theme toggle + slider, plain script, no module deps -->
+    <script>
+        (function () {
+            function init() {
+                var themeBtn = document.getElementById('themeToggleBtn');
+                if (themeBtn) {
+                    themeBtn.addEventListener('click', function () {
+                        var isNeon = document.documentElement.getAttribute('data-theme') === 'neon';
+                        document.documentElement.setAttribute('data-theme', isNeon ? '' : 'neon');
+                    });
+                }
+                var slider = document.getElementById('promptCount');
+                var display = document.getElementById('promptCountVal');
+                if (slider && display) {
+                    slider.addEventListener('input', function (e) {
+                        display.innerText = e.target.value;
+                    });
+                }
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+
+    <!-- Quick-patch button: selects worst domain and delegates to existing revive logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quickPatchBtn = document.getElementById('quickPatchBtn');
+            if (quickPatchBtn) {
+                quickPatchBtn.addEventListener('click', () => {
+                    // Expand the advanced revive section
+                    const advBody = document.getElementById('advancedReviveBody');
+                    if (advBody) advBody.classList.remove('hidden');
+                    // Trigger the submit revive
+                    const submitBtn = document.getElementById('submitReviveBtn');
+                    if (submitBtn && !submitBtn.disabled) submitBtn.click();
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>

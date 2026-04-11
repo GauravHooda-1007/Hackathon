@@ -8,17 +8,16 @@
     const params = new URLSearchParams(window.location.search);
     const prId = params.get('pr_id');
 
-    // If no pr_id, do nothing — normal manual dashboard takes over.
     if (!prId) return;
 
     // ── STEP 1: Hide manual input mode ──
-    const manualSection = document.getElementById('manual-input-section');
+    const manualSection = document.getElementById('manual-input-section'); 
     if (manualSection) {
         manualSection.style.display = 'none';
     }
 
     // ── STEP 2: Show PR mode banner ──
-    const banner = document.getElementById('pr-mode-banner');
+    const banner = document.getElementById('pr-mode-banner'); 
     if (banner) {
         banner.innerHTML =
             '🤖 Auto-populated from GitHub PR #' + prId +
@@ -26,8 +25,7 @@
         banner.style.display = 'block';
     }
 
-    // Status indicator
-    const statusIndicator = document.getElementById('pr-status-indicator');
+    const statusIndicator = document.getElementById('pr-status-indicator'); 
 
     let pollTimer = null;
 
@@ -60,7 +58,6 @@
                 return;
             }
 
-            // Still pending or running
             updateStatus('⏳ Evaluation ' + status + ' for PR #' + prId + '...', status);
 
         } catch (err) {
@@ -75,7 +72,6 @@
             statusIndicator.textContent = message;
             statusIndicator.style.display = 'block';
 
-            // Style based on status
             statusIndicator.style.padding = '12px 16px';
             statusIndicator.style.borderRadius = '12px';
             statusIndicator.style.marginBottom = '16px';
@@ -115,37 +111,15 @@
 
             const report = await res.json();
 
-            // Show the report container
             const reportContainer = document.getElementById('reportContainer');
             if (reportContainer) {
                 reportContainer.classList.remove('hidden');
             }
 
-            // Hide the config panel entirely in PR mode
             const configPanel = document.getElementById('configPanel');
             if (configPanel) {
                 configPanel.style.display = 'none';
             }
-
-            // Dispatch a custom event so main.js render functions can be called.
-            // The render functions in main.js are scoped inside DOMContentLoaded,
-            // so we trigger them via a CustomEvent that main.js can listen to,
-            // OR we directly call them if they're on window.
-            // Since main.js defines them inside a closure, we replicate
-            // the rendering logic by dispatching the data to the same DOM elements.
-
-            // The functions are:
-            //   renderCapabilityHeatmap, renderScatterPlot,
-            //   renderOperationalMetrics, renderDiagnosticLog,
-            //   renderRemediationPanel
-            // They exist inside main.js's DOMContentLoaded closure.
-            // We need to call them via the global scope. Let's check if they're
-            // exposed globally — they aren't, so we fire a custom event.
-
-            // Alternative: directly invoke render via dispatching a custom event
-            // that main.js picks up, OR we call the same rendering logic.
-            // Since the spec says "Calls the SAME render functions already 
-            // defined in main.js", we dispatch a custom event with the report data.
 
             window.dispatchEvent(new CustomEvent('pr-report-loaded', {
                 detail: report

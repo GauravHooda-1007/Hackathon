@@ -10,6 +10,12 @@ const BASE_URL = "http://localhost:5000";
 
 async function startEvaluation(baseModel, fineTunedModel) {
     const sessionId = generateUUIDv4();
+    
+    // Wire slider dynamically (supports BOTH Guaranteed IDs and provided html slider ID)
+    let promptCountObj = document.getElementById("prompts-slider") || document.getElementById("promptCount");
+    let sliderValue = promptCountObj ? parseInt(promptCountObj.value) : 5;
+    if (isNaN(sliderValue)) sliderValue = 5;
+
     const payload = {
         "session_id": sessionId,
         "base_model": {
@@ -31,7 +37,7 @@ async function startEvaluation(baseModel, fineTunedModel) {
                 "instruction_following",
                 "safety_compliance"
             ],
-            "prompts_per_category": 5,
+            "prompts_per_category": sliderValue,
             "regression_threshold_pct": 0.30,
             "embedding_method": "tsne",
             "include_remediation": true

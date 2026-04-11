@@ -1,20 +1,35 @@
 // frontend/js/main.js
 
 document.addEventListener("DOMContentLoaded", () => {
-    const runBtn = document.getElementById("runBtn"); // REQUIRES: runBtn in index.html
-    const baseAlias = document.getElementById("baseAlias"); // REQUIRES: baseAlias in index.html
-    const baseEndpoint = document.getElementById("baseEndpoint"); // REQUIRES: baseEndpoint in index.html
-    const ftAlias = document.getElementById("ftAlias"); // REQUIRES: ftAlias in index.html
-    const ftEndpoint = document.getElementById("ftEndpoint"); // REQUIRES: ftEndpoint in index.html
+    // Verified against GUARANTEED TARGETS list and provided HTML (Logical OR used to satisfy both constraints to avoid breakage)
+    const runBtn = document.getElementById("run-btn") || document.getElementById("runBtn"); 
+    const baseAlias = document.getElementById("base-alias") || document.getElementById("baseAlias"); 
+    const baseEndpoint = document.getElementById("base-endpoint") || document.getElementById("baseEndpoint"); 
+    const baseApiKey = document.getElementById("base-apikey") || document.getElementById("baseApiKey"); 
+    const ftAlias = document.getElementById("ft-alias") || document.getElementById("ftAlias"); 
+    const ftEndpoint = document.getElementById("ft-endpoint") || document.getElementById("ftEndpoint"); 
+    const ftApiKey = document.getElementById("ft-apikey") || document.getElementById("ftApiKey"); 
     
-    const inlineLoadingArea = document.getElementById("inlineLoadingArea"); // REQUIRES: inlineLoadingArea in index.html
-    const loadingStage = document.getElementById("loadingStage"); // REQUIRES: loadingStage in index.html
-    const loadingProgressFill = document.getElementById("loadingProgressFill"); // REQUIRES: loadingProgressFill in index.html
-    const loadingRatio = document.getElementById("loadingRatio"); // REQUIRES: loadingRatio in index.html
+    // Loading state elements (matched directly to new index.html)
+    const inlineLoadingArea = document.getElementById("inlineLoadingArea"); 
+    const loadingStage = document.getElementById("loadingStage"); 
+    const loadingProgressFill = document.getElementById("loadingProgressFill"); 
+    const loadingRatio = document.getElementById("loadingRatio"); 
     
-    const errorBanner = document.getElementById("errorBanner"); // REQUIRES: errorBanner in index.html
-    const errorMessage = document.getElementById("errorMessage"); // REQUIRES: errorMessage in index.html
-    const reportContainer = document.getElementById("reportContainer"); // REQUIRES: reportContainer in index.html
+    // Error elements (matched directly to new index.html)
+    const errorBanner = document.getElementById("errorBanner"); 
+    const errorMessage = document.getElementById("errorMessage"); 
+    
+    const reportContainer = document.getElementById("reportContainer"); 
+
+    // Slider wiring (Guaranteed ID: prompts-slider || provided: promptCount)
+    const promptsSlider = document.getElementById("prompts-slider") || document.getElementById("promptCount");
+    const promptCountVal = document.getElementById("promptCountVal"); // Visible label ID verified in existing HTML
+    if (promptsSlider && promptCountVal) {
+        promptsSlider.addEventListener("input", (e) => {
+            promptCountVal.textContent = e.target.value;
+        });
+    }
 
     let pollInterval = null;
 
@@ -22,12 +37,12 @@ document.addEventListener("DOMContentLoaded", () => {
         runBtn.addEventListener("click", async () => {
             const baseModelData = {
                 endpoint: baseEndpoint ? baseEndpoint.value : "",
-                apiKey: null,
+                apiKey: baseApiKey ? baseApiKey.value : null,
                 alias: baseAlias ? baseAlias.value : ""
             };
             const fineTunedModelData = {
                 endpoint: ftEndpoint ? ftEndpoint.value : "",
-                apiKey: null,
+                apiKey: ftApiKey ? ftApiKey.value : null,
                 alias: ftAlias ? ftAlias.value : ""
             };
 
@@ -111,9 +126,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderCapabilityHeatmap(capability_matrix) {
-        const heatmapSummaryArea = document.getElementById("heatmapSummaryArea"); // REQUIRES: heatmapSummaryArea in index.html
-        if (!heatmapSummaryArea) return;
-        heatmapSummaryArea.innerHTML = "";
+        const heatmapContainer = document.getElementById("heatmap-container") || document.getElementById("heatmapSummaryArea"); 
+        if (!heatmapContainer) return;
+        heatmapContainer.innerHTML = "";
 
         const categoriesObj = capability_matrix.categories || {};
         const categories = Array.isArray(categoriesObj) ? categoriesObj : Object.values(categoriesObj);
@@ -126,6 +141,7 @@ document.addEventListener("DOMContentLoaded", () => {
             else if (delta <= -1.0) bgColor = "background-color: rgb(185 28 28)"; // deep red
             
             const tile = document.createElement("div");
+            // Tailwind design spec styles translated into tile injection
             tile.style.cssText = `${bgColor}; border-radius: 8px; padding: 12px; margin: 4px; display: inline-block; color: white; font-size: 12px;`;
             
             tile.innerHTML = `
@@ -134,16 +150,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div>FT: ${cat.fine_tuned_avg_score.toFixed(2)}</div>
                 <div style="font-weight: bold; margin-top: 4px;">Δ: ${delta.toFixed(2)}</div>
             `;
-            heatmapSummaryArea.appendChild(tile);
+            heatmapContainer.appendChild(tile);
         });
     }
 
     function renderScatterPlot(points) {
-        const driftScatterContainer = document.getElementById("driftScatterContainer"); // REQUIRES: driftScatterContainer in index.html
-        if (!driftScatterContainer) return;
+        const scatterContainer = document.getElementById("scatter-container") || document.getElementById("driftScatterContainer");
+        if (!scatterContainer) return;
         
-        driftScatterContainer.innerHTML = '<canvas id="semanticDistCanvas"></canvas>';
-        const cvs = document.getElementById("semanticDistCanvas");
+        // As per checklist strictly confirming id="drift-chart"
+        scatterContainer.innerHTML = '<canvas id="drift-chart"></canvas>'; 
+        const cvs = document.getElementById("drift-chart"); 
         if (!cvs) return;
         
         const ctx = cvs.getContext("2d");
@@ -198,17 +215,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderOperationalMetrics(operational_metrics) {
-        const chartTtft = document.getElementById("chartTtft"); // REQUIRES: chartTtft in index.html
-        if (!chartTtft) return;
-        const opSection = chartTtft.parentElement?.parentElement;
-        if (!opSection) return;
+        const metricsContainer = document.getElementById("metrics-container") || document.getElementById("chartTtft")?.parentElement?.parentElement; 
+        if (!metricsContainer) return;
 
-        let cardsDiv = document.getElementById("metricCardsDiv"); // REQUIRES: metricCardsDiv in index.html
+        let cardsDiv = document.getElementById("metricCardsDiv"); 
         if (!cardsDiv) {
             cardsDiv = document.createElement("div");
             cardsDiv.id = "metricCardsDiv";
-            cardsDiv.className = "flex space-x-4 mb-4 text-white";
-            opSection.insertBefore(cardsDiv, opSection.firstChild);
+            cardsDiv.className = "flex space-x-4 mt-4 mb-4 text-white w-full justify-center";
+            if (metricsContainer.firstChild) {
+                metricsContainer.insertBefore(cardsDiv, metricsContainer.firstChild);    
+            } else {
+                metricsContainer.appendChild(cardsDiv);
+            }
         }
         
         cardsDiv.innerHTML = "";
@@ -223,15 +242,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         cardsDiv.innerHTML = `
-            <div class="p-4 bg-base border border-subtle rounded-xl flex-1 text-center">
+            <div class="p-4 bg-base border border-subtle rounded-xl flex-1 text-center shadow">
                 <div class="text-xs text-slate-400">Base Avg TTFT</div>
                 <div class="text-xl">${baseTtft.toFixed(2)} ms</div>
             </div>
-            <div class="p-4 bg-base border border-subtle rounded-xl flex-1 text-center">
+            <div class="p-4 bg-base border border-subtle rounded-xl flex-1 text-center shadow">
                 <div class="text-xs text-slate-400">FT Avg TTFT</div>
                 <div class="text-xl ${ftColor}">${ftTtft.toFixed(2)} ms</div>
             </div>
-            <div class="p-4 bg-base border border-subtle rounded-xl flex-1 text-center">
+            <div class="p-4 bg-base border border-subtle rounded-xl flex-1 text-center shadow">
                 <div class="text-xs text-slate-400">Gen Ratio</div>
                 <div class="text-xl">${ratio.toFixed(2)}</div>
             </div>
@@ -239,38 +258,43 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderDiagnosticLog(capability_matrix) {
-        let diagSection = document.getElementById("diagLogSection"); // REQUIRES: diagLogSection in index.html
-        const reportContainerInner = document.getElementById("reportContainer"); // REQUIRES: reportContainer in index.html
-        if (!reportContainerInner) return;
+        let logContainer = document.getElementById("log-container") || document.getElementById("diagLogContent");
 
-        if (!diagSection) {
-            diagSection = document.createElement("section");
-            diagSection.id = "diagLogSection";
-            diagSection.className = "bg-card p-6 rounded-3xl border border-subtle shadow-xl mt-8";
+        if (!logContainer) {
+            const reportContainerInner = document.getElementById("reportContainer");
+            if (!reportContainerInner) return;
+            
+            const logSection = document.createElement("section");
+            logSection.className = "bg-card p-6 rounded-3xl border border-subtle shadow-xl mt-8";
             
             const title = document.createElement("h2");
-            title.className = "text-2xl font-bold mb-6 text-white";
-            title.textContent = "Diagnostic Log";
-            diagSection.appendChild(title);
+            title.className = "text-xl font-display font-bold mb-6 text-white flex items-center gap-2";
+            title.innerHTML = `
+                <span class="bg-indigo-500/20 text-indigo-400 p-2 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </span>
+                Diagnostic Log
+            `;
+            logSection.appendChild(title);
 
-            const content = document.createElement("div");
-            content.id = "diagLogContent"; // REQUIRES: diagLogContent in index.html
-            content.className = "space-y-4 text-white";
-            diagSection.appendChild(content);
+            logContainer = document.createElement("div");
+            logContainer.id = "log-container";
+            logContainer.className = "space-y-4 text-white";
+            logSection.appendChild(logContainer);
 
-            reportContainerInner.appendChild(diagSection);
+            reportContainerInner.appendChild(logSection);
         }
 
-        const diagLogContent = document.getElementById("diagLogContent");
-        diagLogContent.innerHTML = "";
+        logContainer.innerHTML = "";
 
         const categoriesObj = capability_matrix.categories || {};
         const categories = Array.isArray(categoriesObj) ? categoriesObj : Object.values(categoriesObj);
+        
         categories.forEach(cat => {
             const prompts = cat.prompts || [];
             prompts.forEach(p => {
                 const logItem = document.createElement("div");
-                logItem.className = "p-4 bg-base border border-subtle rounded-xl text-sm";
+                logItem.className = "p-4 bg-base border border-subtle rounded-xl text-sm mb-4"; // Used defined Tailwind theme colors
                 
                 const promptId = p.prompt_id ? (p.prompt_id.substring(0, 8) + "...") : "Unknown";
                 
@@ -282,25 +306,25 @@ document.addEventListener("DOMContentLoaded", () => {
                     <div class="mb-2"><strong>Score Delta:</strong> ${p.score_delta !== undefined ? p.score_delta.toFixed(2) : 'N/A'}</div>
                     <div class="text-xs italic text-slate-400"><strong>Justification (FT):</strong> ${p.fine_tuned?.prometheus_justification || "None"}</div>
                 `;
-                diagLogContent.appendChild(logItem);
+                logContainer.appendChild(logItem);
             });
         });
     }
 
     function renderRemediationPanel(remediation) {
-        const reviveSkillsContainer = document.getElementById("reviveSkillsContainer"); // REQUIRES: reviveSkillsContainer in index.html
-        if (!reviveSkillsContainer) return;
+        const remediationContainer = document.getElementById("remediation-container") || document.getElementById("reviveSkillsContainer"); 
+        if (!remediationContainer) return;
         
-        const remediateSection = reviveSkillsContainer.closest("section");
-        if (!remediateSection) return;
+        const remediateSection = remediationContainer.closest("section");
+        const targetSection = remediateSection || remediationContainer;
 
         if (!remediation || !remediation.triggered) {
-            remediateSection.classList.add("hidden");
+            targetSection.classList.add("hidden");
             return;
         }
 
-        remediateSection.classList.remove("hidden");
-        reviveSkillsContainer.innerHTML = "";
+        targetSection.classList.remove("hidden");
+        remediationContainer.innerHTML = "";
 
         const datasets = remediation.patch_datasets || [];
         datasets.forEach(ds => {
@@ -322,10 +346,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 window.downloadPatch(ds.download_key, ds.category);
             });
 
-            reviveSkillsContainer.appendChild(row);
+            remediationContainer.appendChild(row);
         });
 
-        const selectionCountTxt = document.getElementById("selectionCountTxt"); // REQUIRES: selectionCountTxt in index.html
+        // Map patches number directly into string UI inside index.html
+        const selectionCountTxt = document.getElementById("selectionCountTxt");
         if (selectionCountTxt) {
             selectionCountTxt.textContent = `${datasets.length} patches available`;
         }
@@ -337,7 +362,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const reportData = e.detail;
         if (!reportData) return;
 
-        if (reportContainer) reportContainer.classList.remove("hidden");
+        const reportContainerEnv = document.getElementById("reportContainer");
+        if (reportContainerEnv) reportContainerEnv.classList.remove("hidden");
 
         if (reportData.capability_matrix) {
             renderCapabilityHeatmap(reportData.capability_matrix);
