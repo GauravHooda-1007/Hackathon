@@ -1,0 +1,100 @@
+:root {
+    /* ==================== DARK THEME (Default) ==================== */
+    --color-base:      #0a0f0c;     /* Very deep near-black with green undertone */
+    --color-card:      #121b18;     /* Dark card background */
+    --color-surface:   #1a2521;     /* Slightly lighter panels */
+    --color-content:   #e8f5ef;     /* Soft mint-white text */
+    --color-muted:     #9ca89f;     /* Muted sage text */
+
+    --color-accent:    #00c4a0;     /* Rich Emerald / Teal-Green */
+    --color-accent2:   #ffb300;     /* Warm Amber / Golden */
+    --color-accentHover:#00a88a;    /* Darker emerald on hover */
+    --color-amberHover:#e69c00;     /* Darker amber on hover */
+
+    --color-subtle:    #25332e;     /* Subtle borders */
+    
+    --color-success:   #00e6b8;     /* Bright emerald for improved */
+    --color-danger:    #ff5c5c;     /* Clean red for destroyed (not too harsh) */
+    --color-warning:   #ffcc66;     /* Soft amber for stable */
+}
+
+[data-theme="light"], [data-theme="neon"] {
+    /* ==================== LIGHT THEME ==================== */
+    --color-base:      #f5f9f7;     /* Very soft sage background */
+    --color-card:      #ffffff;     /* Clean white cards */
+    --color-surface:   #eaf2ee;     /* Light sage surface */
+    --color-content:   #1f2e29;     /* Deep forest text */
+    --color-muted:     #5c6b64;     /* Muted sage-gray */
+
+    --color-accent:    #00997f;     /* Deep emerald */
+    --color-accent2:   #e6a000;     /* Rich amber */
+    --color-accentHover:#007a65;
+    --color-amberHover:#c48a00;
+
+    --color-subtle:    #c8d6d0;     /* Light sage borders */
+    
+    --color-success:   #00b894;
+    --color-danger:    #e63939;
+    --color-warning:   #f5a623;
+}
+
+/* ==================== UTILITY CLASSES ==================== */
+body { 
+    background-color: var(--color-base); 
+    color: var(--color-content); 
+}
+.bg-base      { background-color: var(--color-base); }
+.bg-card      { background-color: var(--color-card); }
+.bg-surface   { background-color: var(--color-surface); }
+
+.text-content { color: var(--color-content); }
+.text-muted   { color: var(--color-muted); }
+
+.accent       { color: var(--color-accent); }
+.accent2      { color: var(--color-accent2); }
+
+.border-subtle { border-color: var(--color-subtle); }
+
+.bg-accent    { background-color: var(--color-accent); }
+.bg-accent2   { background-color: var(--color-accent2); }
+
+/* Status Colors */
+.success      { color: var(--color-success); }
+.danger       { color: var(--color-danger); }
+.warning      { color: var(--color-warning); }
+
+.input-dark { 
+    background-color: var(--color-base); 
+    color: var(--color-content); 
+    border: 1px solid var(--color-subtle); 
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-dark:focus { 
+    border-color: var(--color-accent); 
+    box-shadow: 0 0 0 2px rgba(0, 196, 160, 0.2);
+    outline: none; 
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--color-base); }
+::-webkit-scrollbar-thumb { background: var(--color-subtle); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-accent); }
+
+/* Animation Utils */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+
+/* Revive Skill Pills */
+.skill-pill {
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+}
+.skill-pill.active {
+    background-color: var(--color-accent);
+    color: #ffffff;
+    border-color: var(--color-accent);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.skill-pill:active { transform: scale(0.95); }

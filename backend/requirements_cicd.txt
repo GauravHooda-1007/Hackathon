@@ -1,0 +1,8 @@
+# Additional CI/CD dependencies (install alongside requirements.txt)
+# pip install -r requirements_cicd.txt
+
+python-dotenv
+PyGithub
+
+# ngrok — install separately via https://ngrok.com/download (not a pip package)
+# sqlite3 — part of Python stdlib, no install needed
