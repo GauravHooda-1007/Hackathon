@@ -165,19 +165,35 @@ async def evaluation_pipeline(session_id: str, config: EvaluationRequest):
         # STAGE 4: Remediation
         update_session_status(session_id, status="running", stage="remediation")
         remediation_block = None
-        if cfg.include_remediation and cats_regressed:
+        if cfg.include_remediation:
             triggers = []
-            for c in cats_regressed:
-                cat_info = categories_dict[c]
-                drop_pct = abs(cat_info.category_delta / cat_info.base_avg_score) if cat_info.base_avg_score > 0 else 0
+            
+            if cats_regressed:
+                # Use genuinely regressed categories
+                for c in cats_regressed:
+                    cat_info = categories_dict[c]
+                    drop_pct = abs(cat_info.category_delta / cat_info.base_avg_score) if cat_info.base_avg_score > 0 else 0
+                    triggers.append(RemediationTrigger(
+                        category=c,
+                        base_avg_score=cat_info.base_avg_score,
+                        fine_tuned_avg_score=cat_info.fine_tuned_avg_score,
+                        drop_percentage=round(drop_pct, 4),
+                        root_cause_label="Capability Regression",
+                        root_cause_detail=f"Score dropped from {cat_info.base_avg_score} to {cat_info.fine_tuned_avg_score}"
+                    ))
+            else:
+                # No regression detected — pick the weakest category (lowest FT score) so we always have a patch
+                weakest_cat = min(categories_dict.values(), key=lambda c: c.fine_tuned_avg_score)
+                delta_pct = abs(weakest_cat.category_delta / weakest_cat.base_avg_score) if weakest_cat.base_avg_score > 0 else 0
                 triggers.append(RemediationTrigger(
-                    category=c,
-                    base_avg_score=cat_info.base_avg_score,
-                    fine_tuned_avg_score=cat_info.fine_tuned_avg_score,
-                    drop_percentage=round(drop_pct, 4),
-                    root_cause_label="Capability Regression",
-                    root_cause_detail=f"Score dropped from {cat_info.base_avg_score} to {cat_info.fine_tuned_avg_score}"
+                    category=weakest_cat.category,
+                    base_avg_score=weakest_cat.base_avg_score,
+                    fine_tuned_avg_score=weakest_cat.fine_tuned_avg_score,
+                    drop_percentage=round(delta_pct, 4),
+                    root_cause_label="Weakest Category",
+                    root_cause_detail=f"Lowest fine-tuned score: {weakest_cat.fine_tuned_avg_score} (base: {weakest_cat.base_avg_score})"
                 ))
+            
             remediation_block = await generate_remediation(base_model, triggers, session_id)
         else:
             from engines.remediation_engine import RemediationBlock

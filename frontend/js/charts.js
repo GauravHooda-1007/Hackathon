@@ -106,35 +106,91 @@ export function renderMetrics(data) {
     });
 }
 
-export function renderDrift(data) {
-    document.getElementById('driftInsightText').innerText = data.cluster_analysis.interpretation;
+export function renderDrift(data, capabilityMatrix) {
+    const driftInsight = document.getElementById('driftInsightText');
+    if (driftInsight && data && data.cluster_analysis) {
+        driftInsight.innerText = data.cluster_analysis.interpretation;
+    }
     
     const container = document.getElementById('driftScatterContainer');
-    container.innerHTML = '';
-    const w = container.clientWidth || 300, h = container.clientHeight || 220;
-    const svg = d3.select(container).append('svg').attr('width', '100%').attr('height', '100%').attr('viewBox', [0, 0, w, h]);
-    
-    // Add grid lines for D3 purely manually for aesthetic matching "lines in graph ... slightly visible"
-    svg.append('g')
-       .selectAll('line.grid-v')
-       .data([w*0.2, w*0.4, w*0.6, w*0.8])
-       .join('line').attr('class', 'grid-v')
-       .attr('x1', d=>d).attr('x2', d=>d).attr('y1', 0).attr('y2', h)
-       .attr('stroke', 'rgba(148,163,184,0.05)').attr('stroke-width', 1);
+    if (!container) return;
+    container.innerHTML = '<canvas id="drift-chart" style="max-height:320px;"></canvas>';
+    const cvs = document.getElementById('drift-chart');
+    if (!cvs || !capabilityMatrix) return;
 
-    svg.append('g')
-       .selectAll('line.grid-h')
-       .data([h*0.2, h*0.4, h*0.6, h*0.8])
-       .join('line').attr('class', 'grid-h')
-       .attr('x1', 0).attr('x2', w).attr('y1', d=>d).attr('y2', d=>d)
-       .attr('stroke', 'rgba(148,163,184,0.05)').attr('stroke-width', 1);
+    const ctx = cvs.getContext('2d');
+    const categoriesObj = capabilityMatrix.categories || {};
+    const categories = Array.isArray(categoriesObj) ? categoriesObj : Object.values(categoriesObj);
+    const labels = categories.map(c => c.category);
+    const baseScores = categories.map(c => c.base_avg_score);
+    const ftScores = categories.map(c => c.fine_tuned_avg_score);
 
-    const styles = getComputedStyle(document.body);
-    const cAccent = styles.getPropertyValue('--color-accent').trim() || '#d946ef';
-    const cSubtle = styles.getPropertyValue('--color-subtle').trim() || '#0ea5e9';
-
-    svg.selectAll("circle.pt").data(data.points).join("circle").attr("class", "pt")
-        .attr("cx", d => d.x * (w/10) + 10).attr("cy", d => d.y * (h/10) + 10).attr("r", 5)
-        .attr("fill", d => d.model === 'base' ? cSubtle : cAccent)
-        .attr("opacity", 0.8);
+    chartInstances['drift'] = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Base Model',
+                    data: baseScores,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true
+                },
+                {
+                    label: 'Fine-Tuned',
+                    data: ftScores,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#ef4444',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 5,
+                    ticks: { stepSize: 1, color: '#94a3b8', backdropColor: 'transparent', font: { size: 10 } },
+                    grid: { color: 'rgba(148, 163, 184, 0.15)', circular: true },
+                    angleLines: { color: 'rgba(148, 163, 184, 0.15)' },
+                    pointLabels: {
+                        color: '#c4b5fd',
+                        font: { family: "'JetBrains Mono', monospace", size: 11, weight: '600' },
+                        padding: 12
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    labels: { color: '#c4b5fd', font: { family: "'DM Sans', sans-serif", size: 12 }, usePointStyle: true, pointStyle: 'circle', padding: 16 }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(13, 21, 72, 0.95)',
+                    borderColor: 'rgba(167, 139, 250, 0.3)',
+                    borderWidth: 1,
+                    titleColor: '#c4b5fd',
+                    bodyColor: '#94a3b8',
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}` }
+                }
+            },
+            elements: { line: { tension: 0.15 } }
+        }
+    });
 }

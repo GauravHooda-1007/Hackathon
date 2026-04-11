@@ -122,6 +122,9 @@ def run_cicd_pipeline(pr_number: int, repo_full_name: str, head_sha: str):
         # 5b. Fetch diff from GitHub
         diff_text = github_client.get_pr_diff(pr_number)
 
+        logger.warning(f"DIFF TEXT PREVIEW:\n{diff_text[:500]}")
+
+
         # 5c. Extract fine-tuned model ID
         ft_model_id = diff_parser.identify_ft_model(diff_text, base_model_id)
         if ft_model_id is None:
@@ -131,6 +134,7 @@ def run_cicd_pipeline(pr_number: int, repo_full_name: str, head_sha: str):
             )
             pr_store.update_pr_status(pr_number, "error")
             return
+
 
         # 5d. Update record with extracted model IDs
         # (update ft_model field via direct SQL since we now know it)

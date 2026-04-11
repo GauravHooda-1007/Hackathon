@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diff-tective Analytics</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,6 +95,159 @@
         /* ─── Typography base ─────────────────── */
         body { font-family: 'DM Sans', sans-serif; }
 
+        /* ─── Bump tiny Tailwind utilities for readability ── */
+        .text-xs  { font-size: 0.875rem !important; line-height: 1.35 !important; }
+        .text-sm  { font-size: 1rem !important;   line-height: 1.45 !important; }
+
+        /* ─── Animated dot-grid background ────── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: radial-gradient(circle at 1px 1px, rgba(0,196,160,0.06) 1px, transparent 0);
+            background-size: 44px 44px;
+            animation: grid-drift 25s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes grid-drift {
+            from { background-position: 0 0; }
+            to   { background-position: 44px 44px; }
+        }
+
+        /* ─── Ambient glow behind charts ──────── */
+        canvas {
+            filter: drop-shadow(0 0 12px rgba(0,196,160,0.06));
+        }
+
+        /* ─── Staggered entrance for report sections ── */
+        .stagger-section {
+            opacity: 0;
+            transform: translateY(24px);
+            animation: fade-up 0.6s ease forwards;
+        }
+        .stagger-section:nth-child(1) { animation-delay: 0.05s; }
+        .stagger-section:nth-child(2) { animation-delay: 0.15s; }
+        .stagger-section:nth-child(3) { animation-delay: 0.25s; }
+        .stagger-section:nth-child(4) { animation-delay: 0.35s; }
+        .stagger-section:nth-child(5) { animation-delay: 0.45s; }
+        .stagger-section:nth-child(6) { animation-delay: 0.55s; }
+        .stagger-section:nth-child(7) { animation-delay: 0.65s; }
+
+        /* ─── Gradient border for report cards ──── */
+        .report-card {
+            position: relative;
+            background: var(--color-card);
+            border-radius: 1.5rem;
+            border: 1.5px solid transparent;
+            background-clip: padding-box;
+        }
+        .report-card::before {
+            content: '';
+            position: absolute;
+            inset: -1.5px;
+            border-radius: inherit;
+            background: linear-gradient(135deg, rgba(0,196,160,0.35), rgba(255,179,0,0.15), rgba(0,196,160,0.08));
+            z-index: -1;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            -webkit-mask-composite: xor;
+            padding: 1.5px;
+        }
+
+        /* ─── Animated gradient sweep on Run button ── */
+        #runBtn {
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accentHover), var(--color-accent));
+            background-size: 200% 200%;
+            animation: gradient-shift 3s ease infinite;
+        }
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50%      { background-position: 100% 50%; }
+        }
+
+        /* ─── Pipeline loading timeline ─────── */
+        .pipeline-stage {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--color-muted);
+            transition: color 0.3s, opacity 0.3s;
+        }
+        .pipeline-stage.active {
+            color: var(--color-accent);
+        }
+        .pipeline-stage.done {
+            color: var(--color-success);
+        }
+        .pipeline-stage .stage-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+        .pipeline-stage.active .stage-icon {
+            animation: spin-icon 1s linear infinite;
+        }
+        @keyframes spin-icon {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+        }
+
+        /* ─── Collapsible diagnostic log ──────── */
+        .diag-toggle-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--color-subtle);
+            color: var(--color-content);
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.6rem 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .diag-toggle-btn:hover {
+            background: var(--color-accent);
+            color: #fff;
+        }
+        .diag-entries { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+        .diag-entries.expanded { max-height: 5000px; }
+
+        /* ─── Upgraded score card styling ─────── */
+        .score-tile {
+            border-radius: 16px;
+            padding: 20px 16px;
+            color: #fff;
+            text-align: center;
+            min-width: 140px;
+            flex: 1 1 0;
+            backdrop-filter: blur(8px);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .score-tile:hover {
+            transform: translateY(-3px);
+        }
+
+        /* ─── Footer ────────────────────────── */
+        .dashboard-footer {
+            text-align: center;
+            padding: 2.5rem 0 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--color-muted);
+            opacity: 0.4;
+        }
+
         /* ─── Hero title ─────────────────────── */
         .hero-title {
             font-family: 'Syne', sans-serif;
@@ -109,7 +263,7 @@
         }
         .hero-subtitle {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
+            font-size: 0.88rem;
             letter-spacing: 0.2em;
             text-transform: uppercase;
             color: var(--color-muted);
@@ -147,7 +301,7 @@
         }
         .card-tag {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.65rem;
+            font-size: 0.82rem;
             font-weight: 700;
             letter-spacing: 0.18em;
             text-transform: uppercase;
@@ -224,7 +378,7 @@
         /* ─── Patch / Revive section ─────────── */
         .patch-banner-subtitle {
             font-family: 'DM Sans', sans-serif;
-            font-size: 0.95rem;
+            font-size: 1.05rem;
             color: #94a3b8;
             text-align: center;
             max-width: 640px;
@@ -244,7 +398,7 @@
             border-radius: 0.875rem;
             padding: 1rem 1.5rem;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
+            font-size: 0.95rem;
             color: var(--color-content);
             display: flex;
             align-items: center;
@@ -293,7 +447,7 @@
         /* ─── Advanced revive (keep functional, tuck below) ─── */
         .revive-advanced-toggle {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.7rem;
+            font-size: 0.85rem;
             letter-spacing: 0.12em;
             text-transform: uppercase;
             color: #475569;
@@ -316,7 +470,7 @@
         /* ─── Utility ─── */
         .label-mono {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.68rem;
+            font-size: 0.84rem;
             font-weight: 600;
             letter-spacing: 0.15em;
             text-transform: uppercase;
@@ -483,25 +637,27 @@
                         <!-- hidden input keeps backend value; no slider UI -->
                         <input type="range" id="promptCount" min="3" max="10" value="5" class="sr-only" aria-hidden="true">
                         <span id="promptCountVal" class="sr-only">5</span>
-                        <button id="runBtn"
-                            class="bg-accent hover:bg-accentHover text-white px-10 py-4 rounded-xl font-bold text-base w-full md:w-auto shadow-lg shadow-accent/30 transform transition hover:-translate-y-0.5 font-display tracking-wide">
-                            Synthesize Report
-                        </button>
+                        <div class="flex flex-col items-center">
+                            <button id="runBtn"
+                                class="text-white px-10 py-4 rounded-xl font-bold text-base w-full md:w-auto shadow-lg shadow-accent/30 transform transition hover:-translate-y-0.5 font-display tracking-wide">
+                                Synthesize Report
+                            </button>
+                            <span class="text-xs text-muted mt-2 opacity-60">⌨ Ctrl + Enter</span>
+                        </div>
                     </div>
 
                     <!-- Inline Loading Area -->
                     <div id="inlineLoadingArea"
                         class="hidden flex-col items-center justify-center py-6 animate-fade-in">
-                        <svg class="animate-spin h-10 w-10 text-accent mb-4" xmlns="http://www.w3.org/2000/svg"
-                            fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor"
-                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                            </path>
-                        </svg>
-                        <h3 class="text-xl font-bold text-content font-display" id="loadingStage">Initializing Pipeline...</h3>
-                        <p class="text-sm text-slate-400 mt-1 font-mono" id="loadingRatio">Estimating time...</p>
-                        <div class="w-full max-w-md bg-subtle rounded-full h-1.5 mt-4 overflow-hidden">
+                        <h3 class="text-lg font-bold text-content font-display mb-4" id="loadingStage">Initializing Pipeline...</h3>
+                        <div class="w-full max-w-sm space-y-1 mb-4" id="pipelineTimeline">
+                            <div class="pipeline-stage" data-stage="capability_matrix"><span class="stage-icon">⬜</span> Capability Matrix</div>
+                            <div class="pipeline-stage" data-stage="embedding_extraction"><span class="stage-icon">⬜</span> Embedding Extraction</div>
+                            <div class="pipeline-stage" data-stage="dimensionality_reduction"><span class="stage-icon">⬜</span> Dimensionality Reduction</div>
+                            <div class="pipeline-stage" data-stage="remediation"><span class="stage-icon">⬜</span> Remediation Synthesis</div>
+                        </div>
+                        <p class="text-sm text-slate-400 font-mono" id="loadingRatio">Estimating time...</p>
+                        <div class="w-full max-w-md bg-subtle rounded-full h-1.5 mt-3 overflow-hidden">
                             <div id="loadingProgressFill"
                                 class="bg-accent h-1.5 rounded-full transition-all duration-300" style="width: 0%">
                             </div>
@@ -514,54 +670,23 @@
             <!-- ══════════════════════════════════════════════
                  RESULTS CONTAINER (shown after evaluation)
             ══════════════════════════════════════════════════ -->
-            <div id="reportContainer" class="hidden animate-fade-in space-y-10 mt-12">
+            <div id="reportContainer" class="hidden space-y-10 mt-12">
 
                 <!-- ────────────────────────────────────────
                      BANNER 1: THE 6 SCORING METRICS
                 ──────────────────────────────────────────── -->
-                <div class="section-banner banner-green">
+                <div class="section-banner banner-green stagger-section">
                     The 6 Scoring Metrics
                 </div>
 
                 <!-- ── Metric Score Cards Row ── -->
-                <!-- JS populates heatmapSummaryArea — styled as a card row above -->
-                <div class="px-1">
+                <div class="px-1 stagger-section">
                     <div id="heatmapSummaryArea" class="flex gap-3 flex-wrap justify-center"></div>
                 </div>
 
-                <!-- ── Capability Heatmap + Semantic Drift ── -->
-                <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
-
-                    <!-- Capability Matrix (span 2) -->
-                    <section class="xl:col-span-2 bg-card p-6 rounded-3xl border border-subtle shadow-xl flex flex-col">
-                        <div class="flex justify-between items-center mb-2">
-                            <h2 class="text-xl font-display font-bold flex items-center gap-2">
-                                <span class="bg-accent/20 text-accent p-2 rounded-lg">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                                    </svg>
-                                </span>
-                                Capability Matrix
-                            </h2>
-                        </div>
-
-                        <div class="pdf-explanation hidden mb-4 text-sm text-slate-300 border-l-2 border-accent pl-4">
-                            <strong>Detailed Insight:</strong> The Capability Matrix maps the comparative score deltas of predefined conceptual evaluation boundaries. Red flags indicate areas where fine-tuning has mathematically damaged pre-existing reasoning or domain knowledge.
-                        </div>
-
-                        <div class="flex space-x-4 mb-4 text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-subtle pb-3 font-mono">
-                            <div class="flex items-center"><span class="w-3 h-3 bg-emerald-500 mr-2 rounded-sm border border-black/20"></span> Improved Skill</div>
-                            <div class="flex items-center"><span class="w-3 h-3 bg-red-400 mr-2 rounded-sm border border-black/20"></span> Regressed Skill</div>
-                            <div class="flex items-center"><span class="w-3 h-3 bg-slate-600 mr-2 rounded-sm border border-black/20"></span> Base Foundation</div>
-                        </div>
-
-                        <div class="flex-1 relative min-h-[350px]">
-                            <canvas id="capabilityHeatmap"></canvas>
-                        </div>
-                    </section>
-
-                    <!-- Semantic Drift (span 1) -->
-                    <section class="xl:col-span-1 bg-card p-6 rounded-3xl border border-subtle shadow-xl flex flex-col">
+                <!-- ── Semantic Drift Spider Chart (centered, full-width) ── -->
+                <div class="flex justify-center stagger-section">
+                    <section class="w-full max-w-3xl report-card p-8 shadow-xl flex flex-col">
                         <h2 class="text-xl font-display font-bold mb-6 flex items-center gap-2">
                             <span class="bg-purple-500/20 text-purple-400 p-2 rounded-lg">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -573,82 +698,38 @@
                             Semantic Drift
                         </h2>
                         <div class="pdf-explanation hidden mb-4 text-sm text-slate-300 border-l-2 border-purple-400 pl-4">
-                            <strong>Detailed Insight:</strong> This 2D projection visualizes embedding cluster drift. A significant shift indicates that the fine-tuned model has fundamentally altered its semantic understanding of the prompt space.
+                            <strong>Detailed Insight:</strong> The radar overlay compares per-category accuracy between the base and fine-tuned models. Divergence indicates semantic drift in specific capability domains.
                         </div>
-                        <div class="flex-1 relative min-h-[220px] rounded-xl border border-subtle bg-base overflow-hidden" id="driftScatterContainer"></div>
+                        <div class="flex-1 relative min-h-[400px] rounded-xl border border-subtle bg-base overflow-hidden" id="driftScatterContainer"></div>
                         <div class="mt-4 pt-4 border-t border-subtle">
-                            <p id="driftInsightText" class="text-sm text-slate-400 leading-relaxed font-mono"></p>
+                            <p id="driftInsightText" class="text-sm text-slate-400 leading-relaxed font-mono text-center"></p>
                         </div>
                     </section>
                 </div>
 
-                <!-- ── Velocity + Advanced Revive (hidden) ── -->
-                <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
-
-                    <!-- Velocity & Generation -->
-                    <section class="bg-card p-6 rounded-3xl border border-subtle shadow-xl">
-                        <h2 class="text-xl font-display font-bold mb-6 flex items-center gap-2">
-                            <span class="bg-cyan-500/20 text-cyan-400 p-2 rounded-lg">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                                </svg>
-                            </span>
-                            Velocity &amp; Generation
-                        </h2>
-                        <div class="pdf-explanation hidden mb-4 text-sm text-slate-300 border-l-2 border-cyan-400 pl-4">
-                            <strong>Detailed Insight:</strong> Time-To-First-Token (TTFT) tracks prompt compilation delay. Tokens-Per-Second (TPS) tracks output streaming speeds. Unexpected surges in TTFT highlight misconfigured KV-cache tensors or adapter layers affecting operational latency.
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-64">
-                            <div class="relative"><canvas id="chartTtft"></canvas></div>
-                            <div class="relative"><canvas id="chartTps"></canvas></div>
-                        </div>
-                    </section>
-
-                    <!-- Advanced JSON Revive (functional, secondary) -->
-                    <section class="bg-gradient-to-br from-card to-base p-1 rounded-3xl shadow-xl border border-subtle/50" data-html2canvas-ignore>
-                        <div class="bg-card w-full h-full p-6 rounded-[22px] flex flex-col">
-                            <div>
-                                <button class="revive-advanced-toggle mb-4" onclick="document.getElementById('advancedReviveBody').classList.toggle('hidden')">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                    </svg>
-                                    Advanced — Custom Multi-Skill JSON Synthesis
-                                </button>
-                            </div>
-                            <div id="advancedReviveBody" class="hidden flex-1 flex flex-col">
-                                <p class="text-slate-400 mb-4 text-xs font-mono leading-relaxed">Select under-performing capabilities to download a generated JSON fine-tuning package to revive specific skills.</p>
-                                <h3 class="label-mono mb-3">Select Skills to Revive</h3>
-                                <div id="reviveSkillsContainer" class="flex flex-wrap gap-2 flex-1"></div>
-                                <div class="mt-6 pt-4 border-t border-subtle flex items-center justify-between">
-                                    <span class="text-sm text-slate-400 font-mono" id="selectionCountTxt">0 selected</span>
-                                    <button id="submitReviveBtn"
-                                        class="bg-accent hover:bg-accentHover text-white px-5 py-2.5 rounded-xl text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition shadow-lg font-display">
-                                        Download JSON Dataset
-                                    </button>
-                                </div>
-                            </div>
-                            <!-- placeholder when collapsed -->
-                            <div class="text-slate-600 text-xs font-mono mt-1">Click above to expand multi-skill selection.</div>
-                        </div>
-                    </section>
-                </div>
+                <!-- ── Velocity & Generation (full-width) ── -->
+                <section class="report-card p-8 shadow-xl stagger-section">
+                    <h2 class="text-xl font-display font-bold mb-6 flex items-center gap-2">
+                        <span class="bg-cyan-500/20 text-cyan-400 p-2 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                            </svg>
+                        </span>
+                        Velocity &amp; Generation
+                    </h2>
+                    <div class="pdf-explanation hidden mb-4 text-sm text-slate-300 border-l-2 border-cyan-400 pl-4">
+                        <strong>Detailed Insight:</strong> Time-To-First-Token (TTFT) tracks prompt compilation delay. Tokens-Per-Second (TPS) tracks output streaming speeds. Unexpected surges in TTFT highlight misconfigured KV-cache tensors or adapter layers affecting operational latency.
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 h-72">
+                        <div class="relative"><canvas id="chartTtft"></canvas></div>
+                        <div class="relative"><canvas id="chartTps"></canvas></div>
+                    </div>
+                </section>
 
                 <hr class="section-rule">
 
-                <!-- ────────────────────────────────────────
-                     BANNER 2: REFRESHING REGRESSED ABILITIES
-                ──────────────────────────────────────────── -->
-                <div class="section-banner banner-teal">
-                    Refreshing Regressed Fine-Tuned LLM Abilities
-                </div>
-
-                <!-- Subtitle -->
-                <p class="patch-banner-subtitle">
-                    Thanks to specialised tuning, LLMs regress in their general abilities. The patches provided here can refresh those skills, restoring baseline performance without retraining from scratch.
-                </p>
-
-                <!-- ── Patch Flow: Domain Box → Arrow → Download ── -->
-                <div class="bg-card border border-subtle rounded-3xl p-8 shadow-xl max-w-3xl mx-auto" data-html2canvas-ignore>
+                <!-- ── Patch Download ── -->
+                <div class="report-card p-8 shadow-xl max-w-3xl mx-auto stagger-section" data-html2canvas-ignore>
                     <p class="label-mono text-center mb-6">Highest Impact Patch</p>
                     <div class="patch-flow">
                         <div class="domain-box">
@@ -670,6 +751,8 @@
 
             </div>
             <!-- /reportContainer -->
+
+            <div class="dashboard-footer">Diff-tective v1.0 · Regression Analytics Engine</div>
 
             <!-- ── Footer Action Banner (rerun) ── -->
             <div id="newArrivalBanner"
@@ -731,22 +814,7 @@
         })();
     </script>
 
-    <!-- Quick-patch button: selects worst domain and delegates to existing revive logic -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const quickPatchBtn = document.getElementById('quickPatchBtn');
-            if (quickPatchBtn) {
-                quickPatchBtn.addEventListener('click', () => {
-                    // Expand the advanced revive section
-                    const advBody = document.getElementById('advancedReviveBody');
-                    if (advBody) advBody.classList.remove('hidden');
-                    // Trigger the submit revive
-                    const submitBtn = document.getElementById('submitReviveBtn');
-                    if (submitBtn && !submitBtn.disabled) submitBtn.click();
-                });
-            }
-        });
-    </script>
+
 </body>
 
 </html>
