@@ -22,7 +22,6 @@
 When developers fine-tune a Large Language Model on new domain data — medical records, legal contracts, financial reports — the model's neural weights shift. It learns the new domain but **quietly loses baseline skills** like arithmetic, logical reasoning, and code generation. This is known as **Catastrophic Forgetting**.
 
 **Difftective** is an automated regression test suite that:
-
 - Fires **30 structured prompts** across 6 capability categories at both your base and fine-tuned model
 - Uses **Prometheus 2** (running locally via Ollama) as an automated judge to score every response 1–5
 - Visualizes **exactly what broke** via a live capability heatmap and semantic drift scatter plot
